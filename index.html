@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sera Stays — Monthly Order</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --brand: #618577;
+    --brand-dark: #4d6d61;
+    --sunshine: #FFCC40;
+    --sunshine-dark: #e6b800;
+    --bg: #faf9f6;
+    --surface: #ffffff;
+    --border: #e8e4dc;
+    --text: #2c2c2c;
+    --muted: #7a7a7a;
+    --danger: #c0392b;
+    --radius: 12px;
+    --shadow: 0 2px 12px rgba(0,0,0,0.07);
+  }
+
+  body {
+    font-family: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 100px;
+  }
+
+  /* ── Header ── */
+  header {
+    background: var(--brand);
+    padding: 14px 24px 12px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  header img.logo { height: 36px; width: auto; }
+  header p  { font-size: 12px; color: rgba(255,255,255,0.65); font-weight: 500; margin-top: 1px; letter-spacing: 0.3px; }
+
+  /* ── Main container ── */
+  main { max-width: 680px; margin: 0 auto; padding: 20px 16px; }
+
+  /* ── Card ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+  }
+  .card-title {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+
+  /* ── Step 1: Location ── */
+  .form-row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .form-group { flex: 1; min-width: 140px; }
+  label { font-size: 12px; font-weight: 600; color: var(--muted); display: block; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+  select, input[type="text"] {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-size: 15px;
+    font-family: 'Poppins', sans-serif;
+    font-weight: 500;
+    color: var(--text);
+    background: var(--surface);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  select:focus, input[type="text"]:focus { border-color: var(--brand); }
+
+  /* ── Category section ── */
+  .category {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 12px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .category-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 18px;
+    cursor: pointer;
+    user-select: none;
+    background: var(--surface);
+    transition: background 0.15s;
+  }
+  .category-header:hover { background: #f7f5f0; }
+  .category-icon { font-size: 20px; }
+  .category-name { font-size: 15px; font-weight: 600; flex: 1; }
+  .category-count {
+    font-size: 12px;
+    background: var(--sunshine);
+    color: #2c2c2c;
+    border-radius: 20px;
+    padding: 2px 9px;
+    font-weight: 700;
+    display: none;
+  }
+  .category-count.visible { display: inline; }
+  .chevron { color: var(--muted); font-size: 14px; transition: transform 0.2s; }
+  .category.collapsed .chevron { transform: rotate(-90deg); }
+  .category-body { border-top: 1px solid var(--border); }
+  .category.collapsed .category-body { display: none; }
+
+  /* ── Product row ── */
+  .product-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.1s;
+  }
+  .product-row:last-child { border-bottom: none; }
+  .product-row:hover { background: #fdf9ee; }
+  .product-row.selected { background: #fffbec; }
+
+  .product-check {
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+    accent-color: var(--brand);
+    flex-shrink: 0;
+  }
+  .product-info { flex: 1; min-width: 0; cursor: pointer; }
+  .product-name {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--text);
+  }
+  .product-sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+    font-weight: 400;
+  }
+  .product-price {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--brand);
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .qty-control {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    opacity: 0.25;
+    pointer-events: none;
+    transition: opacity 0.15s;
+  }
+  .product-row.selected .qty-control {
+    opacity: 1;
+    pointer-events: all;
+  }
+  .qty-btn {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--brand);
+    font-weight: 700;
+    transition: background 0.1s, border-color 0.1s;
+  }
+  .qty-btn:hover { background: var(--sunshine); border-color: var(--sunshine); color: #2c2c2c; }
+  .qty-display {
+    font-size: 15px;
+    font-weight: 700;
+    min-width: 20px;
+    text-align: center;
+    color: var(--text);
+  }
+
+  /* ── Sticky footer bar ── */
+  .footer-bar {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: var(--brand);
+    color: white;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-shadow: 0 -4px 20px rgba(0,0,0,0.15);
+    z-index: 200;
+  }
+  .footer-summary { flex: 1; }
+  .footer-count { font-size: 13px; opacity: 0.75; font-weight: 500; }
+  .footer-total { font-size: 20px; font-weight: 700; }
+  .btn-generate {
+    background: var(--sunshine);
+    color: #2c2c2c;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 22px;
+    font-size: 15px;
+    font-weight: 700;
+    font-family: 'Poppins', sans-serif;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s, transform 0.1s;
+  }
+  .btn-generate:hover { background: var(--sunshine-dark); }
+  .btn-generate:active { transform: scale(0.97); }
+  .btn-generate:disabled { background: rgba(255,255,255,0.25); color: rgba(255,255,255,0.5); cursor: not-allowed; }
+
+  /* ── Modal ── */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 300;
+    display: flex; align-items: flex-end; justify-content: center;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.2s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal {
+    background: var(--surface);
+    border-radius: 20px 20px 0 0;
+    width: 100%; max-width: 680px;
+    padding: 28px 24px 36px;
+    transform: translateY(30px);
+    transition: transform 0.25s;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  .modal-overlay.open .modal { transform: translateY(0); }
+  .modal h2 { font-size: 20px; font-weight: 800; margin-bottom: 6px; }
+  .modal-sub { font-size: 14px; color: var(--muted); margin-bottom: 20px; }
+  .modal-section { margin-bottom: 18px; }
+  .modal-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.7px; color: var(--muted); margin-bottom: 8px; }
+
+  .order-summary-list { list-style: none; }
+  .order-summary-list li {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+  }
+  .order-summary-list li:last-child { border-bottom: none; }
+  .order-summary-list .item-name { flex: 1; padding-right: 12px; }
+  .order-summary-list .item-qty { color: var(--muted); font-size: 13px; }
+
+  .url-box {
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 12px;
+    color: var(--muted);
+    word-break: break-all;
+    font-family: monospace;
+    margin-bottom: 12px;
+    max-height: 80px;
+    overflow-y: auto;
+  }
+
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn {
+    flex: 1; min-width: 120px;
+    padding: 13px 16px;
+    border-radius: 10px;
+    border: none;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+    text-decoration: none;
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary   { background: var(--brand); color: white; }
+  .btn-accent    { background: var(--brand); color: white; }
+  .btn-whatsapp  { background: #25d366; color: white; }
+  .btn-cta       { background: var(--sunshine); color: #2c2c2c; font-family: 'Poppins', sans-serif; }
+  .btn-secondary { background: var(--bg); color: var(--text); border: 1.5px solid var(--border); }
+  .btn:hover { opacity: 0.88; }
+
+  .copied-badge {
+    display: none;
+    font-size: 12px; color: var(--accent); font-weight: 700;
+    margin-top: 6px;
+  }
+
+  .multi-cart-note {
+    background: #fff8e1;
+    border: 1px solid #ffe082;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 13px;
+    color: #7a5f00;
+    margin-bottom: 14px;
+    display: none;
+  }
+
+  /* ── Amazon items list ── */
+  .amazon-items-list {
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 14px;
+  }
+  .amazon-item-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .amazon-item-row:last-child { border-bottom: none; }
+  .amazon-item-info { flex: 1; min-width: 0; }
+  .amazon-item-name { font-size: 13px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .amazon-item-sub  { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .amazon-item-qty  {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--brand);
+    background: #edf3f0;
+    border-radius: 6px;
+    padding: 3px 10px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .btn-amazon {
+    background: var(--sunshine);
+    color: #2c2c2c;
+    border: none;
+    border-radius: 8px;
+    padding: 7px 13px;
+    font-size: 12px;
+    font-weight: 700;
+    font-family: 'Poppins', sans-serif;
+    text-decoration: none;
+    white-space: nowrap;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: opacity 0.15s;
+  }
+  .btn-amazon:hover { opacity: 0.82; }
+
+  .modal-close {
+    position: absolute;
+    top: 18px; right: 20px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    width: 32px; height: 32px;
+    font-size: 18px; line-height: 1;
+    cursor: pointer;
+    color: var(--muted);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .modal { position: relative; }
+
+  /* ── Validation ── */
+  .field-error { font-size: 12px; color: var(--danger); margin-top: 5px; display: none; }
+  .has-error select, .has-error input { border-color: var(--danger); }
+
+  .empty-state {
+    text-align: center;
+    padding: 30px 20px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  @media (max-width: 420px) {
+    .btn-row { flex-direction: column; }
+    .form-row { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <img src="logo.png" alt="Sera Stays" class="logo">
+  <p>Monthly Consumables Order</p>
+</header>
+
+<main>
+
+  <!-- Step 1: Location -->
+  <div class="card" id="step1">
+    <div class="card-title">Order Details</div>
+    <div class="form-group" id="loc-group">
+      <label for="location">Location</label>
+      <select id="location">
+        <option value="">— Select location —</option>
+        <option value="Pondicherry">Pondicherry</option>
+        <option value="Mumbai">Mumbai</option>
+        <option value="Goa">Goa</option>
+      </select>
+      <div class="field-error" id="loc-error">Please select a location.</div>
+    </div>
+  </div>
+
+  <!-- Product categories -->
+  <div id="catalog"></div>
+
+</main>
+
+<!-- Sticky footer -->
+<div class="footer-bar">
+  <div class="footer-summary">
+    <div class="footer-count" id="footer-count">No items selected</div>
+    <div class="footer-total" id="footer-total">₹0</div>
+  </div>
+  <button class="btn-generate" id="btn-generate" disabled>Generate Cart →</button>
+</div>
+
+<!-- Result modal -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal" id="modal">
+    <button class="modal-close" id="modal-close">✕</button>
+    <h2>✅ Order Ready</h2>
+    <p class="modal-sub" id="modal-sub"></p>
+
+    <div class="modal-section">
+      <div class="modal-label">Items Selected</div>
+      <ul class="order-summary-list" id="summary-list"></ul>
+    </div>
+
+    <div class="modal-section">
+      <div class="modal-label">Amazon Links — Open each item &amp; add to cart</div>
+      <div class="amazon-items-list" id="amazon-items-list"></div>
+    </div>
+
+    <div class="btn-row" style="margin-top:8px;">
+      <button class="btn btn-secondary" id="btn-copy">📋 Copy List</button>
+      <a class="btn btn-whatsapp" id="btn-whatsapp" href="#" target="_blank">💬 WhatsApp Rubietha</a>
+    </div>
+    <div class="copied-badge" id="copied-badge">✓ Copied to clipboard!</div>
+  </div>
+</div>
+
+<script>
+// ─── Product Catalog ───────────────────────────────────────────────────────────
+const CATALOG = [
+  {
+    id: "personal-care",
+    icon: "🧴",
+    name: "Personal Care & Toiletries",
+    products: [
+      { asin: "B0C713B19G", name: "Body Wash Gel 5L", sub: "Old Tree Neem & Aloe Vera — Refill", price: 645 },
+      { asin: "B0C711H54P", name: "Hair Shampoo 5L", sub: "Old Tree Neem & Aloe Vera — Refill", price: 722 },
+      { asin: "B08CKYZ7X9", name: "Liquid Handwash 5L", sub: "Amazon Solimo Refill", price: 339 },
+      { asin: "B0DK735MK8", name: "Rose Water / Gulab Jal 5L", sub: "Dr Cardio — Pure & Natural", price: 504 },
+    ]
+  },
+  {
+    id: "paper",
+    icon: "🧻",
+    name: "Paper Products",
+    products: [
+      { asin: "B0FDKV3CK1", name: "Facial Tissue 600 Pulls", sub: "Origami 2-Ply Soft — Pack of 6", price: 152 },
+      { asin: "B079GXGHKW", name: "Toilet Tissue — Pack of 12", sub: "Premier 160 Pulls 2-Ply", price: 183 },
+    ]
+  },
+  {
+    id: "cleaning",
+    icon: "🧹",
+    name: "Cleaning Supplies",
+    products: [
+      { asin: "B09MSDCDMC", name: "Sponge Scrub Pads — Pack of 9", sub: "BEAR GRIPS — Kitchen & Utensils", price: 196 },
+      { asin: "B01LZBVOMD", name: "Scrubber with Long Handle", sub: "Gala 151810 — Multicolour", price: 151 },
+      { asin: "B0CBPGVZ6L", name: "Dishwash Gel 5L", sub: "Shatras Lemon & Active Salt", price: 262 },
+      { asin: "B08WCNZW2M", name: "Toilet Brush with Holder", sub: "Gala Antibac Double Hockey", price: 166 },
+      { asin: "B074PNXCS7", name: "Cotton Dishcloths — Pack of 12", sub: "Egles Kitchen 11×12 Inches", price: 284 },
+      { asin: "B0CXM5DT52", name: "Microfiber Cleaning Cloths — 12pcs", sub: "SOFTSPUN 220 GSM 30×30cm", price: 253 },
+      { asin: "B01LWQD7WL", name: "Double Lip Floor Wiper", sub: "Gala — Multicolour", price: 191 },
+      { asin: "B0F2T9G8PF", name: "Toilet Cleaner 5L", sub: "Amazon Presto! Ultra Strong Disinfectant", price: 275 },
+    ]
+  },
+  {
+    id: "waste",
+    icon: "🗑️",
+    name: "Waste Management",
+    products: [
+      { asin: "B0821PYKVK", name: "Garbage Bags Large — 90 count", sub: "Amazon Presto! 24×32 in — Black (×6 rolls)", price: 278 },
+      { asin: "B0821QGBDY", name: "Garbage Bags XL — 60 count", sub: "Amazon Presto! 30×37 in — Black (×6 rolls)", price: 338 },
+      { asin: "B08M5ZNWSD", name: "Garbage Bags Small — 180 count", sub: "Newtone 17×19 in — Black", price: 196 },
+    ]
+  },
+  {
+    id: "room",
+    icon: "🌿",
+    name: "Room Freshness & Pest Control",
+    products: [
+      { asin: "B0CD7M1LWZ", name: "Room Air Freshener 5L", sub: "Spray Refill — Long Lasting Fragrance", price: 581 },
+      { asin: "B0982DRKF9", name: "Mosquito Repellent Refill — Pack of 6", sub: "Odomos Universal Vaporiser 45ml", price: 213 },
+      { asin: "B01GDC0GMA", name: "Moisture Absorber — Pack of 6", sub: "Absorbia Classic 600ml Each", price: 931 },
+    ]
+  },
+  {
+    id: "fb",
+    icon: "☕",
+    name: "F&B & Hospitality",
+    products: [
+      { asin: "B0D6C12BFM", name: "Dairy Creamer Sachets — 50×3g", sub: "Everyday Nestlé Dairy Whitener", price: 193 },
+      { asin: "B01HZJ8GUY", name: "Sugar Sachets — 200×5g", sub: "Mawana Refined White", price: 164 },
+      { asin: "B00EVPT04C", name: "Black Tea Bags — 100 pcs", sub: "Tetley Original", price: 180 },
+      { asin: "B07QHMPHNK", name: "Instant Coffee Sachets — 200 pcs", sub: "Colombian Brew Original", price: 305 },
+      { asin: "B01HMQ4HLW", name: "Green Tea Bags — 100 pcs", sub: "Lipton Honey Lemon", price: 507 },
+    ]
+  }
+];
+
+// Rubietha's WhatsApp number — update this
+const RUBIETHA_WHATSAPP = "917975249309";
+
+// ─── State ────────────────────────────────────────────────────────────────────
+const selected = {}; // asin → quantity
+
+// ─── Render catalog ───────────────────────────────────────────────────────────
+function renderCatalog() {
+  const container = document.getElementById("catalog");
+  container.innerHTML = "";
+
+  CATALOG.forEach(cat => {
+    const sec = document.createElement("div");
+    sec.className = "category";
+    sec.id = `cat-${cat.id}`;
+
+    sec.innerHTML = `
+      <div class="category-header" onclick="toggleCategory('${cat.id}')">
+        <span class="category-icon">${cat.icon}</span>
+        <span class="category-name">${cat.name}</span>
+        <span class="category-count" id="count-${cat.id}">0</span>
+        <span class="chevron">▾</span>
+      </div>
+      <div class="category-body" id="body-${cat.id}">
+        ${cat.products.map(p => renderProduct(p)).join("")}
+      </div>
+    `;
+    container.appendChild(sec);
+  });
+}
+
+function renderProduct(p) {
+  return `
+    <div class="product-row" id="row-${p.asin}" onclick="toggleProduct('${p.asin}')">
+      <input type="checkbox" class="product-check" id="chk-${p.asin}"
+        onclick="event.stopPropagation(); toggleProduct('${p.asin}')" />
+      <div class="product-info">
+        <div class="product-name">${p.name}</div>
+        <div class="product-sub">${p.sub}</div>
+      </div>
+      <div class="product-price">₹${p.price}</div>
+      <div class="qty-control" id="qty-${p.asin}">
+        <button class="qty-btn" onclick="event.stopPropagation(); changeQty('${p.asin}', -1)">−</button>
+        <span class="qty-display" id="qdisplay-${p.asin}">1</span>
+        <button class="qty-btn" onclick="event.stopPropagation(); changeQty('${p.asin}', +1)">+</button>
+      </div>
+    </div>
+  `;
+}
+
+// ─── Interactions ──────────────────────────────────────────────────────────────
+function toggleCategory(id) {
+  document.getElementById(`cat-${id}`).classList.toggle("collapsed");
+}
+
+function toggleProduct(asin) {
+  const row = document.getElementById(`row-${asin}`);
+  const chk = document.getElementById(`chk-${asin}`);
+
+  if (selected[asin]) {
+    delete selected[asin];
+    row.classList.remove("selected");
+    chk.checked = false;
+  } else {
+    selected[asin] = 1;
+    row.classList.add("selected");
+    chk.checked = true;
+    document.getElementById(`qdisplay-${asin}`).textContent = "1";
+  }
+  updateFooter();
+  updateCategoryCounts();
+}
+
+function changeQty(asin, delta) {
+  if (!selected[asin]) return;
+  const newQty = Math.max(1, (selected[asin] || 1) + delta);
+  selected[asin] = newQty;
+  document.getElementById(`qdisplay-${asin}`).textContent = newQty;
+  updateFooter();
+}
+
+function updateCategoryCounts() {
+  CATALOG.forEach(cat => {
+    const count = cat.products.filter(p => selected[p.asin]).length;
+    const badge = document.getElementById(`count-${cat.id}`);
+    badge.textContent = count;
+    badge.classList.toggle("visible", count > 0);
+  });
+}
+
+function updateFooter() {
+  const items = Object.keys(selected);
+  const total = items.reduce((sum, asin) => {
+    const p = findProduct(asin);
+    return sum + (p ? p.price * selected[asin] : 0);
+  }, 0);
+
+  const countEl = document.getElementById("footer-count");
+  const totalEl = document.getElementById("footer-total");
+  const btn     = document.getElementById("btn-generate");
+
+  countEl.textContent = items.length === 0
+    ? "No items selected"
+    : `${items.length} item${items.length > 1 ? "s" : ""} selected`;
+  totalEl.textContent = `₹${total.toLocaleString("en-IN")}`;
+  btn.disabled = items.length === 0;
+}
+
+function findProduct(asin) {
+  for (const cat of CATALOG) {
+    const p = cat.products.find(p => p.asin === asin);
+    if (p) return p;
+  }
+  return null;
+}
+
+// ─── Amazon product link builder ──────────────────────────────────────────────
+function amazonLink(asin) {
+  return `https://www.amazon.in/dp/${asin}`;
+}
+
+// ─── Generate & show modal ────────────────────────────────────────────────────
+document.getElementById("btn-generate").addEventListener("click", () => {
+  // Validate
+  const loc = document.getElementById("location").value;
+  const locGroup = document.getElementById("loc-group");
+  document.getElementById("loc-error").style.display = "none";
+  locGroup.classList.remove("has-error");
+
+  if (!loc) { locGroup.classList.add("has-error"); document.getElementById("loc-error").style.display = "block"; document.getElementById("step1").scrollIntoView({behavior:"smooth"}); return; }
+
+  const items = Object.keys(selected).map(asin => ({ asin, qty: selected[asin], product: findProduct(asin) }));
+  const today = new Date().toLocaleDateString("en-IN", { day:"numeric", month:"long", year:"numeric" });
+  const total = items.reduce((s, i) => s + i.product.price * i.qty, 0);
+
+  // Sub-header
+  document.getElementById("modal-sub").textContent =
+    `${loc} · ${today} · ₹${total.toLocaleString("en-IN")} est.`;
+
+  // Summary list
+  const list = document.getElementById("summary-list");
+  list.innerHTML = items.map(i => `
+    <li>
+      <span class="item-name">${i.product.name}</span>
+      <span class="item-qty">×${i.qty}</span>
+      <span style="font-weight:700; color:var(--brand); margin-left:12px;">₹${(i.product.price * i.qty).toLocaleString("en-IN")}</span>
+    </li>
+  `).join("") + `<li style="border-top:2px solid var(--border);margin-top:4px;padding-top:10px;font-weight:800;">
+    <span>Total (estimated)</span>
+    <span style="color:var(--brand);">₹${total.toLocaleString("en-IN")}</span>
+  </li>`;
+
+  // Amazon individual links
+  const amazonList = document.getElementById("amazon-items-list");
+  amazonList.innerHTML = items.map(i => `
+    <div class="amazon-item-row">
+      <div class="amazon-item-info">
+        <div class="amazon-item-name">${i.product.name}</div>
+        <div class="amazon-item-sub">${i.product.sub}</div>
+      </div>
+      <div class="amazon-item-qty">×${i.qty}</div>
+      <a class="btn-amazon" href="${amazonLink(i.asin)}" target="_blank">🛒 Open</a>
+    </div>
+  `).join("");
+
+  // WhatsApp message — include individual links
+  const waLines = items.map(i => `• ${i.product.name} ×${i.qty}\n  ${amazonLink(i.asin)}`).join("\n");
+  const waMsg = encodeURIComponent(
+    `Hi Rubietha 👋\n\n*${loc} — Monthly Order — ${today}*\n\n${waLines}\n\n*Estimated Total: ₹${total.toLocaleString("en-IN")}*`
+  );
+  document.getElementById("btn-whatsapp").href =
+    `https://wa.me/${RUBIETHA_WHATSAPP}?text=${waMsg}`;
+
+  // Copy button — plain text list with links
+  const copyText = `${loc} — Monthly Order — ${today}\n\n` +
+    items.map(i => `${i.product.name} ×${i.qty}\n${amazonLink(i.asin)}`).join("\n\n") +
+    `\n\nEstimated Total: ₹${total.toLocaleString("en-IN")}`;
+  document.getElementById("btn-copy").onclick = () => {
+    navigator.clipboard.writeText(copyText).then(() => {
+      const badge = document.getElementById("copied-badge");
+      badge.style.display = "block";
+      setTimeout(() => { badge.style.display = "none"; }, 2500);
+    });
+  };
+
+  document.getElementById("copied-badge").style.display = "none";
+  document.getElementById("modal-overlay").classList.add("open");
+});
+
+document.getElementById("modal-close").addEventListener("click", () => {
+  document.getElementById("modal-overlay").classList.remove("open");
+});
+document.getElementById("modal-overlay").addEventListener("click", e => {
+  if (e.target === document.getElementById("modal-overlay")) {
+    document.getElementById("modal-overlay").classList.remove("open");
+  }
+});
+
+// ─── Init ──────────────────────────────────────────────────────────────────────
+renderCatalog();
+updateFooter();
+</script>
+</body>
+</html>
